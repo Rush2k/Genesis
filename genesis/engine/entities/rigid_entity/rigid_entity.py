@@ -2704,6 +2704,30 @@ class RigidEntity(Entity):
         self._solver.set_dofs_velocity_grad(dofs_idx, envs_idx, velocity_grad.data)
 
     @gs.assert_built
+    def set_active(self, active, envs_idx=None):
+        """
+        Toggle dynamics for this entity at runtime.
+
+        Parameters
+        ----------
+        active : bool
+            If False, the entity's DOF velocities and accelerations are zeroed every substep,
+            effectively freezing it in place. Does not affect collision or rendering (yet).
+        envs_idx : None | array_like, optional
+            Which environments to apply to. Defaults to all environments.
+        """
+        if envs_idx is None:
+            envs_idx = range(self._solver._B)
+        val = 1 if active else 0
+        for i_b in envs_idx:
+            self._solver.entities_state.active[self._idx_in_solver, i_b] = val
+
+    @property
+    def active(self):
+        """True if the entity is active (dynamics enabled) in all environments."""
+        return all(self._solver.entities_state.active[self._idx_in_solver, i_b] for i_b in range(self._solver._B))
+
+    @gs.assert_built
     def set_dofs_position(self, position, dofs_idx_local=None, envs_idx=None, *, zero_velocity=True):
         """
         Set the entity's dofs' position.

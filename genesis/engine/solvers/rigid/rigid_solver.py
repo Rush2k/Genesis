@@ -103,6 +103,7 @@ from .abd.forward_dynamics import (
     func_torque_and_passive_force,
     func_update_acc,
     func_update_force,
+    func_freeze_inactive_entities,
     func_integrate,
     func_implicit_damping,
     func_vel_at_point,
@@ -3105,6 +3106,13 @@ def kernel_step_2(
             static_rigid_sim_config=static_rigid_sim_config,
             is_backward=is_backward,
         )
+
+    func_freeze_inactive_entities(
+        dofs_state=dofs_state,
+        entities_state=entities_state,
+        entities_info=entities_info,
+        static_rigid_sim_config=static_rigid_sim_config,
+    )
 
     func_integrate(
         dofs_state=dofs_state,

@@ -1803,11 +1803,13 @@ def get_entities_info(solver):
 @DATA_ORIENTED
 class StructEntitiesState(metaclass=BASE_METACLASS):
     hibernated: V_ANNOTATION
+    active: V_ANNOTATION
 
 
 def get_entities_state(solver):
     return StructEntitiesState(
         hibernated=V(dtype=gs.ti_int, shape=(solver.n_entities_, solver._B)),
+        active=V(dtype=gs.ti_int, shape=(solver.n_entities_, solver._B)),
     )
 
 

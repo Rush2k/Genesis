@@ -1556,6 +1556,24 @@ def func_compute_qacc(
 
 
 @ti.func
+def func_freeze_inactive_entities(
+    dofs_state: array_class.DofsState,
+    entities_state: array_class.EntitiesState,
+    entities_info: array_class.EntitiesInfo,
+    static_rigid_sim_config: ti.template(),
+):
+    n_entities = entities_info.dof_start.shape[0]
+    _B = dofs_state.vel.shape[1]
+    ti.loop_config(serialize=static_rigid_sim_config.para_level < gs.PARA_LEVEL.ALL)
+    for i_b in range(_B):
+        for i_e in range(n_entities):
+            if not entities_state.active[i_e, i_b]:
+                for i_d in range(entities_info.dof_start[i_e], entities_info.dof_end[i_e]):
+                    dofs_state.vel[i_d, i_b] = 0.0
+                    dofs_state.acc[i_d, i_b] = 0.0
+
+
+@ti.func
 def func_integrate(
     dofs_state: array_class.DofsState,
     links_info: array_class.LinksInfo,

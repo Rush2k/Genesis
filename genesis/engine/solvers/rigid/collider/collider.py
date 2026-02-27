@@ -442,6 +442,12 @@ class Collider:
             self._solver._static_rigid_sim_config,
         )
 
+        rigid_solver.kernel_disable_collision_aabbs(
+            self._solver.geoms_state,
+            self._solver.entities_state,
+            self._solver.entities_info,
+        )
+
         if self._n_possible_pairs == 0:
             return
 

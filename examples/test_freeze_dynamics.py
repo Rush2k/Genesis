@@ -1,17 +1,13 @@
 """
-Test: Runtime entity dynamics freeze.
+Test: Runtime entity dynamics freeze and collision toggle.
 
 A ball falls under gravity toward a box sitting on a ground plane.
-Press T to toggle the ball's dynamics on/off.
-Press G to reset the ball back to its starting position.
 
 Keyboard Controls:
-  T   - Toggle ball freeze (dynamics on/off)
+  T   - Toggle ball dynamics freeze (on/off)
+  B   - Toggle ball collision (on/off)
   G   - Reset ball to starting position
   Esc - Quit
-
-When frozen, the ball stays in place — no gravity, no velocity drift.
-When unfrozen, it resumes falling from where it was.
 """
 
 import os
@@ -59,33 +55,38 @@ if __name__ == "__main__":
 
     scene.build()
 
-    ball_frozen = False
     ball_start_pos = (0.0, 0.0, 1.5)
+    pending = {}  # keybind callbacks just set flags; main loop applies them
 
-    def toggle_freeze():
-        global ball_frozen
-        ball_frozen = not ball_frozen
-        ball.set_active(not ball_frozen)
-        state = "FROZEN" if ball_frozen else "ACTIVE"
-        gs.logger.warning(f"Ball: {state}")
-
-    def reset_ball():
-        ball.set_pos(ball_start_pos)
+    def flag(name):
+        pending[name] = True
 
     is_running = True
 
-    def stop():
-        global is_running
-        is_running = False
-
     scene.viewer.register_keybinds(
-        Keybind("toggle_freeze", Key.T, KeyAction.PRESS, callback=toggle_freeze),
-        Keybind("reset_ball", Key.G, KeyAction.PRESS, callback=reset_ball),
-        Keybind("quit", Key.ESCAPE, KeyAction.PRESS, callback=stop),
+        Keybind("toggle_freeze", Key.T, KeyAction.PRESS, callback=flag, args=("freeze",)),
+        Keybind("toggle_collision", Key.B, KeyAction.PRESS, callback=flag, args=("collision",)),
+        Keybind("reset_ball", Key.G, KeyAction.PRESS, callback=flag, args=("reset",)),
+        Keybind("quit", Key.ESCAPE, KeyAction.PRESS, callback=flag, args=("quit",)),
     )
+
+    ball_frozen = False
+    ball_collision_off = False
 
     try:
         while is_running:
+            if pending.pop("freeze", False):
+                ball_frozen = not ball_frozen
+                ball.set_active(not ball_frozen)
+                gs.logger.warning(f"Ball: {'FROZEN' if ball_frozen else 'ACTIVE'}")
+            if pending.pop("collision", False):
+                ball_collision_off = not ball_collision_off
+                ball.set_collision_active(not ball_collision_off)
+                gs.logger.warning(f"Ball collision: {'OFF' if ball_collision_off else 'ON'}")
+            if pending.pop("reset", False):
+                ball.set_pos(ball_start_pos)
+            if pending.pop("quit", False):
+                break
             scene.step()
             if "PYTEST_VERSION" in os.environ:
                 break

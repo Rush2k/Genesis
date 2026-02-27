@@ -2728,6 +2728,33 @@ class RigidEntity(Entity):
         return all(self._solver.entities_state.active[self._idx_in_solver, i_b] for i_b in range(self._solver._B))
 
     @gs.assert_built
+    def set_collision_active(self, active, envs_idx=None):
+        """
+        Toggle collision detection for this entity at runtime.
+
+        Parameters
+        ----------
+        active : bool
+            If False, the entity's geom AABBs are set to degenerate bounds so the
+            broadphase never generates collision pairs. Does not affect dynamics or rendering.
+        envs_idx : None | array_like, optional
+            Which environments to apply to. Defaults to all environments.
+        """
+        if envs_idx is None:
+            envs_idx = range(self._solver._B)
+        val = 1 if active else 0
+        for i_b in envs_idx:
+            self._solver.entities_state.collision_active[self._idx_in_solver, i_b] = val
+
+    @property
+    def collision_active(self):
+        """True if collision detection is enabled for this entity in all environments."""
+        return all(
+            self._solver.entities_state.collision_active[self._idx_in_solver, i_b]
+            for i_b in range(self._solver._B)
+        )
+
+    @gs.assert_built
     def set_dofs_position(self, position, dofs_idx_local=None, envs_idx=None, *, zero_velocity=True):
         """
         Set the entity's dofs' position.

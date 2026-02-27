@@ -87,6 +87,7 @@ from .abd.forward_kinematics import (
     kernel_update_verts_for_geoms,
     kernel_update_all_verts,
     kernel_update_geom_aabbs,
+    kernel_disable_collision_aabbs,
     kernel_update_vgeoms,
     kernel_update_cartesian_space,
 )

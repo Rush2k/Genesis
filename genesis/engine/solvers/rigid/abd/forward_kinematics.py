@@ -1193,6 +1193,21 @@ def kernel_update_geom_aabbs(
         geoms_state.aabb_max[i_g, i_b] = upper
 
 
+@ti.kernel
+def kernel_disable_collision_aabbs(
+    geoms_state: array_class.GeomsState,
+    entities_state: array_class.EntitiesState,
+    entities_info: array_class.EntitiesInfo,
+):
+    n_entities = entities_info.geom_start.shape[0]
+    _B = geoms_state.pos.shape[1]
+    for i_e, i_b in ti.ndrange(n_entities, _B):
+        if not entities_state.collision_active[i_e, i_b]:
+            for i_g in range(entities_info.geom_start[i_e], entities_info.geom_end[i_e]):
+                geoms_state.aabb_min[i_g, i_b] = gu.ti_vec3(ti.math.inf)
+                geoms_state.aabb_max[i_g, i_b] = gu.ti_vec3(-ti.math.inf)
+
+
 @ti.kernel(fastcache=gs.use_fastcache)
 def kernel_update_vgeoms(
     vgeoms_info: array_class.VGeomsInfo,

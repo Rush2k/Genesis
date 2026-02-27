@@ -614,6 +614,7 @@ def kernel_init_entity_fields(
     ti.loop_config(serialize=ti.static(static_rigid_sim_config.para_level < gs.PARA_LEVEL.ALL))
     for i_e, i_b in ti.ndrange(n_entities, _B):
         entities_state.active[i_e, i_b] = True
+        entities_state.collision_active[i_e, i_b] = True
 
     if ti.static(static_rigid_sim_config.use_hibernation):
         ti.loop_config(serialize=ti.static(static_rigid_sim_config.para_level < gs.PARA_LEVEL.ALL))
